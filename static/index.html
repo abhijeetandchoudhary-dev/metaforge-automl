@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MetaForge AutoML — Adaptive Meta-Learning &amp; Multi-Objective Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+
+<body>
+  <canvas id="scanline-fx-canvas" aria-hidden="true"></canvas>
+
+  <div class="meta-shell">
+    <header class="top-bar">
+      <div class="brand-wrap">
+        <div class="brand-hex">MF</div>
+        <div>
+          <div class="brand-name">MetaForge AutoML</div>
+          <div class="brand-tag">Adaptive Meta-Learning • Pareto Multi-Objective Selection</div>
+        </div>
+      </div>
+
+      <nav class="pipeline-nav" aria-label="AutoML Pipeline Stages">
+        <button type="button" class="stage-pill active" data-stage="passport">1. Data Passport</button>
+        <span class="nav-arrow">→</span>
+        <button type="button" class="stage-pill" data-stage="recommend">2. Meta-Recommender</button>
+        <span class="nav-arrow">→</span>
+        <button type="button" class="stage-pill" data-stage="benchmark">3. Pareto Benchmark</button>
+        <span class="nav-arrow">→</span>
+        <button type="button" class="stage-pill" data-stage="explain">4. Explain &amp; Predict</button>
+      </nav>
+
+      <div class="top-actions">
+        <button type="button" class="btn-ghost active" id="btn-guide">? Guide</button>
+        <button type="button" class="btn-ghost" id="btn-theme">☀️ Light</button>
+        <button type="button" class="btn-ghost active" id="btn-fx">⚡ FX</button>
+      </div>
+    </header>
+
+    <!-- Collapsible Intro & Operating Guide Banner -->
+    <section class="guide-banner spotlight-card" id="guide-banner">
+      <div class="guide-top">
+        <div>
+          <span class="lime-badge">WORKBENCH GUIDE</span>
+          <p class="guide-copy">
+            <strong>MetaForge AutoML Studio</strong> inspects industrial CSV datasets, detects IDs &amp; leakage risks,
+            ranks algorithms using dataset meta-features under custom <strong>Accuracy vs. Speed vs. Interpretability</strong>
+            weights, runs cross-validated benchmarks, and exports a deployable Scikit-learn pipeline.
+          </p>
+        </div>
+        <button type="button" class="btn-ghost" id="btn-hide-guide">Hide</button>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-step" data-jump="passport">
+          <strong>1. Load Data Passport</strong>
+          <span>Pick a built-in dataset or upload your own CSV to inspect schema, skewness, and ID column hygiene.</span>
+        </div>
+        <div class="guide-step" data-jump="recommend">
+          <strong>2. Tune Multi-Objective Priors</strong>
+          <span>Select target column &amp; adjust Pareto weights to see meta-learning rankings update live.</span>
+        </div>
+        <div class="guide-step" data-jump="benchmark">
+          <strong>3. Stream 6-Model CV</strong>
+          <span>Run Stratified/TimeSeries CV and inspect the Accuracy-vs-Latency Pareto frontier.</span>
+        </div>
+        <div class="guide-step" data-jump="explain">
+          <strong>4. Feature Importance &amp; Inference</strong>
+          <span>Explore permutation drivers, test live What-If predictions, and download `.pkl` or `.md`.</span>
+        </div>
+      </div>
+    </section>
+
+    <main class="stage-container">
+      <!-- STAGE 1: DATA PASSPORT -->
+      <section class="stage-view active" id="stage-passport">
+        <div class="control-strip spotlight-card">
+          <div class="strip-group">
+            <span class="micro-label">BUILT-IN INDUSTRIAL DATASETS</span>
+            <div class="btn-row">
+              <button type="button" class="btn-lime sample-btn" data-sample="motor_health">⚙ Motor Health (CLF)</button>
+              <button type="button" class="btn-outline sample-btn" data-sample="energy_timeseries">⚡ Factory Power (TS)</button>
+              <button type="button" class="btn-outline sample-btn" data-sample="sensor_clusters">◎ Sensor Regimes (Cluster)</button>
+            </div>
+          </div>
+
+          <div class="strip-group">
+            <span class="micro-label">OR UPLOAD CUSTOM CSV</span>
+            <label class="btn-outline upload-lbl" for="csv-upload-input">＋ Upload CSV File</label>
+            <input type="file" id="csv-upload-input" accept=".csv" hidden />
+          </div>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi-box spotlight-card">
+            <span class="micro-label">ACTIVE DATASET</span>
+            <div class="kpi-num small-text" id="kpi-name">—</div>
+          </div>
+          <div class="kpi-box spotlight-card">
+            <span class="micro-label">ROWS × COLS</span>
+            <div class="kpi-num" id="kpi-shape">0 × 0</div>
+          </div>
+          <div class="kpi-box spotlight-card">
+            <span class="micro-label">QUALITY SCORE</span>
+            <div class="kpi-num lime-text" id="kpi-quality">0.0</div>
+          </div>
+          <div class="kpi-box spotlight-card">
+            <span class="micro-label">AUTO-EXCLUDED IDs / CONST</span>
+            <div class="kpi-num cyan-text" id="kpi-dropped">0</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="stage-card spotlight-card">
+            <div class="card-head">
+              <h3>Column Roles &amp; Meta-Features</h3>
+              <button type="button" class="btn-lime" id="btn-to-recommend">Next: Meta-Recommender →</button>
+            </div>
+            <div id="meta-chips" class="meta-chips"></div>
+            <div class="table-wrap">
+              <table class="data-grid">
+                <thead>
+                  <tr>
+                    <th>Column</th>
+                    <th>Detected Role</th>
+                    <th>Type</th>
+                    <th>Unique</th>
+                    <th>Missing</th>
+                  </tr>
+                </thead>
+                <tbody id="schema-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="stage-card spotlight-card">
+            <div class="card-head">
+              <h3>Dataset Sample Preview</h3>
+              <span class="mono muted" id="preview-badge">First 12 rows</span>
+            </div>
+            <div class="table-wrap" id="preview-table-wrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 2: META-RECOMMENDER -->
+      <section class="stage-view" id="stage-recommend">
+        <div class="two-col wide-left">
+          <div class="stage-card spotlight-card">
+            <div class="card-head">
+              <h3>Target Routing &amp; Multi-Objective Weights</h3>
+              <span class="lime-badge" id="task-badge">CLASSIFICATION</span>
+            </div>
+
+            <div class="form-stack">
+              <div class="field">
+                <label class="micro-label" for="target-select">TARGET COLUMN (SELECT "None" FOR CLUSTERING)</label>
+                <select id="target-select" class="ctrl-input"></select>
+              </div>
+
+              <div class="slider-card">
+                <div class="slider-head">
+                  <span>Predictive Accuracy Priority</span>
+                  <span class="mono lime-text" id="val-wa">0.55</span>
+                </div>
+                <input type="range" id="w-accuracy" min="0" max="1" step="0.05" value="0.55" />
+              </div>
+
+              <div class="slider-card">
+                <div class="slider-head">
+                  <span>Training &amp; Inference Speed Priority</span>
+                  <span class="mono cyan-text" id="val-ws">0.25</span>
+                </div>
+                <input type="range" id="w-speed" min="0" max="1" step="0.05" value="0.25" />
+              </div>
+
+              <div class="slider-card">
+                <div class="slider-head">
+                  <span>Model Interpretability Priority</span>
+                  <span class="mono" id="val-wi">0.20</span>
+                </div>
+                <input type="range" id="w-interp" min="0" max="1" step="0.05" value="0.20" />
+              </div>
+
+              <div id="diag-box" class="diag-box"></div>
+
+              <button type="button" class="btn-lime full-btn" id="btn-run-benchmark">▶ Launch 6-Model Pareto Benchmark</button>
+            </div>
+          </div>
+
+          <div class="stage-card spotlight-card">
+            <div class="card-head">
+              <h3>Meta-Learning Model Rankings</h3>
+              <span class="mono muted">Ranked from dataset meta-features + Pareto weights</span>
+            </div>
+            <div id="rec-cards" class="rec-cards"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 3: PARETO BENCHMARK -->
+      <section class="stage-view" id="stage-benchmark">
+        <div class="stage-card spotlight-card">
+          <div class="card-head">
+            <div>
+              <h3>Cross-Validated Multi-Objective Leaderboard</h3>
+              <span class="mono muted" id="bench-status">Ready to stream CV benchmark results...</span>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn-lime" id="btn-rerun-bench">↻ Re-run Benchmark</button>
+              <button type="button" class="btn-outline" id="btn-to-explain">Inspect Drivers &amp; Predict →</button>
+            </div>
+          </div>
+
+          <div class="scan-progress">
+            <div class="scan-bar" id="bench-bar"></div>
+          </div>
+
+          <div class="two-col">
+            <div class="table-wrap">
+              <table class="data-grid">
+                <thead id="bench-head"></thead>
+                <tbody id="bench-body"></tbody>
+              </table>
+            </div>
+
+            <div class="chart-panel">
+              <div class="micro-label" style="margin-bottom:6px;">PARETO FRONTIER (PERFORMANCE vs LATENCY ms)</div>
+              <canvas id="pareto-canvas" class="viz-canvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 4: EXPLAIN & PREDICT -->
+      <section class="stage-view" id="stage-explain">
+        <div class="two-col">
+          <div class="stage-card spotlight-card">
+            <div class="card-head">
+              <h3>Permutation Feature Importance &amp; Diagnostics</h3>
+              <div class="btn-row">
+                <a class="btn-outline link-btn" href="/api/export/model" target="_blank">⬇ .pkl Pipeline</a>
+                <a class="btn-outline link-btn" href="/api/export/report" target="_blank">⬇ .md Report</a>
+              </div>
+            </div>
+            <canvas id="importance-canvas" class="viz-canvas"></canvas>
+            <div class="micro-label" id="secondary-viz-title">MODEL VALIDATION DIAGNOSTIC</div>
+            <canvas id="diagnostic-canvas" class="viz-canvas"></canvas>
+          </div>
+
+          <div class="right-stack">
+            <div class="stage-card spotlight-card">
+              <div class="card-head">
+                <h3>What-If Live Pipeline Inference</h3>
+                <span class="lime-badge" id="pred-winner-badge">—</span>
+              </div>
+              <form id="predict-form" class="pred-form"></form>
+              <button type="button" class="btn-lime" id="btn-predict">⚡ Predict Live</button>
+              <div class="pred-output" id="pred-output">Run benchmark first, then tweak input telemetry to test predictions.</div>
+            </div>
+
+            <div class="stage-card spotlight-card">
+              <div class="card-head">
+                <h3>Executive Workflow Explanation</h3>
+              </div>
+              <div class="explain-md" id="explain-box">Run a benchmark to generate an engineering rationale.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/fx.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+
+</html>

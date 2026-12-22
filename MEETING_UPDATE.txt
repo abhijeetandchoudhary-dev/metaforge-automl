@@ -1,0 +1,17 @@
+PROJECT: MetaForge AutoML Studio (modelmind-ds)
+PATH: a:\tech fortune internship\projects\modelmind-ds
+URL: http://127.0.0.1:8005/
+
+WHAT CHANGED FROM ORIGINAL REPO:
+1. Flattened nested repository directory (`modelmind-ds-complete-github-submission/...`) cleanly to root and created isolated `.venv`.
+2. Fixed major ML limitations in original pipeline:
+   - Replaced raw `pd.get_dummies()` (which expanded `motor_id` into 179 one-hot ID columns) with automated ID/constant exclusion, datetime calendar extraction, `SimpleImputer`, and `StandardScaler` inside scikit-learn `Pipeline`.
+   - Replaced naive random train/test split on time-series datasets with chronological leakage-safe `TimeSeriesSplit` CV.
+3. Added M.Tech Meta-Learning & Multi-Objective AutoML suite:
+   - Meta-feature extraction (skewness, outlier ratio, dimensionality ratio, class imbalance) driving dynamic model rankings.
+   - Interactive Pareto weights (Accuracy vs Speed vs Interpretability) with real-time Latency-vs-Performance scatter plots.
+   - 6-model CV leaderboard, Permutation Feature Importance, Confusion Matrix / 2D PCA scatter, live What-If inference, and `.pkl` / `.md` export.
+4. Built completely distinct Carbon-Chartreuse 4-Stage UI (`static/`) with spotlight tracking, laser scan-line pulse, Diagonal Polygon theme wipe, and collapsible Workbench Guide banner.
+
+TESTS:
+- .\.venv\Scripts\python.exe -m pytest -v -> tests/test_automl.py
