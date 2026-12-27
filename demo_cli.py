@@ -4,9 +4,11 @@ from core.model_recommender import recommend_models
 from core.model_runner import run_baseline
 from core.explanation import generate_explanation
 import pandas as pd
+from pathlib import Path
 
 
-df = pd.read_csv("sample_data/motor_health_sample.csv")
+sample_path = Path(__file__).resolve().parent / "sample_data" / "motor_health_sample.csv"
+df = pd.read_csv(sample_path)
 target = "failure_status"
 
 profile = profile_dataset(df)
