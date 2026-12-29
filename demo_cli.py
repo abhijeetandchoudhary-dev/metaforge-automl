@@ -7,20 +7,25 @@ import pandas as pd
 from pathlib import Path
 
 
-sample_path = Path(__file__).resolve().parent / "sample_data" / "motor_health_sample.csv"
-df = pd.read_csv(sample_path)
-target = "failure_status"
+def main() -> None:
+    sample_path = Path(__file__).resolve().parent / "sample_data" / "motor_health_sample.csv"
+    df = pd.read_csv(sample_path)
+    target = "failure_status"
 
-profile = profile_dataset(df)
-task = detect_task_type(df, target)
-recommendations = recommend_models(task)
-result = run_baseline(df, task, target)
-explanation = generate_explanation(task, recommendations, result)
+    profile = profile_dataset(df)
+    task = detect_task_type(df, target)
+    recommendations = recommend_models(task)
+    result = run_baseline(df, task, target)
+    explanation = generate_explanation(task, recommendations, result)
 
-print("Dataset Profile:")
-print(profile)
-print("\nDetected Task:", task)
-print("\nBaseline Result:")
-print(result)
-print("\nExplanation:")
-print(explanation)
+    print("Dataset Profile:")
+    print(profile)
+    print("\nDetected Task:", task)
+    print("\nBaseline Result:")
+    print(result)
+    print("\nExplanation:")
+    print(explanation)
+
+
+if __name__ == "__main__":
+    main()
