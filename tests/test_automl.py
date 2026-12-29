@@ -4,11 +4,45 @@ from __future__ import annotations
 
 import json
 
+import pytest
 from fastapi.testclient import TestClient
 
+import demo_cli
 from core.model_recommender import recommend_models
 from core.profiler import profile_dataset
 from server import create_app
+
+
+def test_demo_cli_accepts_custom_dataset_and_target(monkeypatch, tmp_path, capsys) -> None:
+    dataset = tmp_path / "custom.csv"
+    dataset.write_text("value,outcome\n1,yes\n2,no\n", encoding="utf-8")
+    detected = {}
+
+    monkeypatch.setattr(demo_cli, "profile_dataset", lambda df: {"rows": len(df)})
+    monkeypatch.setattr(
+        demo_cli,
+        "detect_task_type",
+        lambda df, target: (detected.update(target=target) or "classification"),
+    )
+    monkeypatch.setattr(demo_cli, "recommend_models", lambda task: [])
+    monkeypatch.setattr(demo_cli, "run_baseline", lambda df, task, target: {"target": target})
+    monkeypatch.setattr(demo_cli, "generate_explanation", lambda task, recs, result: "demo")
+
+    demo_cli.main(["--data", str(dataset), "--target", "outcome"])
+
+    assert detected["target"] == "outcome"
+    assert "'rows': 2" in capsys.readouterr().out
+
+
+def test_demo_cli_reports_missing_target(monkeypatch, tmp_path, capsys) -> None:
+    dataset = tmp_path / "custom.csv"
+    dataset.write_text("value,outcome\n1,yes\n", encoding="utf-8")
+
+    with pytest.raises(SystemExit) as exc_info:
+        demo_cli.main(["--data", str(dataset), "--target", "missing"])
+
+    assert exc_info.value.code == 2
+    assert "target column 'missing' not found" in capsys.readouterr().err
 
 
 def test_profiler_detects_motor_id_and_meta_features() -> None:

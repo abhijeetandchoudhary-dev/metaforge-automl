@@ -16,6 +16,17 @@ setup.bat
 run.bat
 ```
 
+## Demo CLI
+
+Run the bundled dataset demo or provide a CSV and target column:
+
+```powershell
+.\.venv\Scripts\python.exe demo_cli.py
+.\.venv\Scripts\python.exe demo_cli.py --data path\to\data.csv --target target_column
+```
+
+Use `--target None` to run the demo in clustering mode.
+
 ## Testing
 
 ```powershell

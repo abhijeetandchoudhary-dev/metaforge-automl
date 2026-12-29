@@ -1,16 +1,38 @@
-from core.profiler import profile_dataset
-from core.task_router import detect_task_type
-from core.model_recommender import recommend_models
-from core.model_runner import run_baseline
-from core.explanation import generate_explanation
-import pandas as pd
+import argparse
 from pathlib import Path
 
+import pandas as pd
 
-def main() -> None:
+from core.explanation import generate_explanation
+from core.model_recommender import recommend_models
+from core.model_runner import run_baseline
+from core.profiler import profile_dataset
+from core.task_router import detect_task_type
+
+
+def main(argv: list[str] | None = None) -> None:
     sample_path = Path(__file__).resolve().parent / "sample_data" / "motor_health_sample.csv"
-    df = pd.read_csv(sample_path)
-    target = "failure_status"
+    parser = argparse.ArgumentParser(description="Run the ModelMind-DS baseline demo.")
+    parser.add_argument(
+        "--data",
+        type=Path,
+        default=sample_path,
+        help=f"CSV dataset to analyze (default: {sample_path})",
+    )
+    parser.add_argument(
+        "--target",
+        default="failure_status",
+        help="Target column to predict, or 'None' for clustering (default: failure_status)",
+    )
+    args = parser.parse_args(argv)
+
+    if not args.data.is_file():
+        parser.error(f"dataset file not found: {args.data}")
+
+    df = pd.read_csv(args.data)
+    target = args.target
+    if target not in ("", "None") and target not in df.columns:
+        parser.error(f"target column '{target}' not found in {args.data}")
 
     profile = profile_dataset(df)
     task = detect_task_type(df, target)
