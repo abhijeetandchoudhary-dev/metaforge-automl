@@ -1,4 +1,5 @@
 import argparse
+from pprint import pprint
 from pathlib import Path
 
 import pandas as pd
@@ -41,10 +42,10 @@ def main(argv: list[str] | None = None) -> None:
     explanation = generate_explanation(task, recommendations, result)
 
     print("Dataset Profile:")
-    print(profile)
+    pprint(profile, sort_dicts=False)
     print("\nDetected Task:", task)
     print("\nBaseline Result:")
-    print(result)
+    pprint(result, sort_dicts=False)
     print("\nExplanation:")
     print(explanation)
 

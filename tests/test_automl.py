@@ -18,20 +18,44 @@ def test_demo_cli_accepts_custom_dataset_and_target(monkeypatch, tmp_path, capsy
     dataset.write_text("value,outcome\n1,yes\n2,no\n", encoding="utf-8")
     detected = {}
 
-    monkeypatch.setattr(demo_cli, "profile_dataset", lambda df: {"rows": len(df)})
+    monkeypatch.setattr(
+        demo_cli,
+        "profile_dataset",
+        lambda df: {
+            "rows": len(df),
+            "column_stats": [
+                {"name": "outcome", "dtype": "object", "role": "categorical"}
+            ],
+        },
+    )
     monkeypatch.setattr(
         demo_cli,
         "detect_task_type",
         lambda df, target: (detected.update(target=target) or "classification"),
     )
     monkeypatch.setattr(demo_cli, "recommend_models", lambda task: [])
-    monkeypatch.setattr(demo_cli, "run_baseline", lambda df, task, target: {"target": target})
+    monkeypatch.setattr(
+        demo_cli,
+        "run_baseline",
+        lambda df, task, target: {
+            "target": target,
+            "leaderboard": [
+                {
+                    "model": "An intentionally descriptive example model name",
+                    "score": 0.9,
+                }
+            ],
+        },
+    )
     monkeypatch.setattr(demo_cli, "generate_explanation", lambda task, recs, result: "demo")
 
     demo_cli.main(["--data", str(dataset), "--target", "outcome"])
 
     assert detected["target"] == "outcome"
-    assert "'rows': 2" in capsys.readouterr().out
+    output = capsys.readouterr().out
+    assert "'rows': 2" in output
+    assert " 'column_stats': [" in output
+    assert " 'leaderboard': [" in output
 
 
 def test_demo_cli_reports_missing_target(monkeypatch, tmp_path, capsys) -> None:
