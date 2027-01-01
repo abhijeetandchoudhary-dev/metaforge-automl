@@ -31,6 +31,9 @@ def main(argv: list[str] | None = None) -> None:
         parser.error(f"dataset file not found: {args.data}")
 
     df = pd.read_csv(args.data)
+    if df.empty:
+        parser.error(f"dataset contains no data rows: {args.data}")
+
     target = None if args.target in ("", "None") else args.target
     if target is not None and target not in df.columns:
         parser.error(f"target column '{target}' not found in {args.data}")

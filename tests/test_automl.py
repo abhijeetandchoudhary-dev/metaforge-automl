@@ -69,6 +69,17 @@ def test_demo_cli_reports_missing_target(monkeypatch, tmp_path, capsys) -> None:
     assert "target column 'missing' not found" in capsys.readouterr().err
 
 
+def test_demo_cli_reports_dataset_without_data_rows(tmp_path, capsys) -> None:
+    dataset = tmp_path / "empty.csv"
+    dataset.write_text("value,outcome\n", encoding="utf-8")
+
+    with pytest.raises(SystemExit) as exc_info:
+        demo_cli.main(["--data", str(dataset)])
+
+    assert exc_info.value.code == 2
+    assert "dataset contains no data rows" in capsys.readouterr().err
+
+
 def test_demo_cli_normalizes_none_target_for_clustering(monkeypatch, tmp_path) -> None:
     dataset = tmp_path / "custom.csv"
     dataset.write_text("value\n1\n2\n", encoding="utf-8")
