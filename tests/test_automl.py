@@ -69,6 +69,29 @@ def test_demo_cli_reports_missing_target(monkeypatch, tmp_path, capsys) -> None:
     assert "target column 'missing' not found" in capsys.readouterr().err
 
 
+def test_demo_cli_normalizes_none_target_for_clustering(monkeypatch, tmp_path) -> None:
+    dataset = tmp_path / "custom.csv"
+    dataset.write_text("value\n1\n2\n", encoding="utf-8")
+    received = {}
+
+    def detect_task(df, target):
+        received["detected"] = target
+        return "clustering"
+
+    def run_baseline(df, task, target):
+        received["baseline"] = target
+        return {}
+
+    monkeypatch.setattr(demo_cli, "detect_task_type", detect_task)
+    monkeypatch.setattr(demo_cli, "recommend_models", lambda task: [])
+    monkeypatch.setattr(demo_cli, "run_baseline", run_baseline)
+    monkeypatch.setattr(demo_cli, "generate_explanation", lambda task, recs, result: "")
+
+    demo_cli.main(["--data", str(dataset), "--target", "None"])
+
+    assert received == {"detected": None, "baseline": None}
+
+
 def test_profiler_detects_motor_id_and_meta_features() -> None:
     import pandas as pd
 

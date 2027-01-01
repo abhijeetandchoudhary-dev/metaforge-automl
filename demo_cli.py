@@ -31,8 +31,8 @@ def main(argv: list[str] | None = None) -> None:
         parser.error(f"dataset file not found: {args.data}")
 
     df = pd.read_csv(args.data)
-    target = args.target
-    if target not in ("", "None") and target not in df.columns:
+    target = None if args.target in ("", "None") else args.target
+    if target is not None and target not in df.columns:
         parser.error(f"target column '{target}' not found in {args.data}")
 
     profile = profile_dataset(df)
