@@ -454,26 +454,6 @@
       if (localStorage.getItem("mf_guide_visible") === "0") setGuideVisible(false);
     } catch {}
 
-    $("btn-theme").addEventListener("click", () => {
-      const next = state.theme === "dark" ? "light" : "dark";
-      window.MetaForgeFX.triggerDiagonalReveal(() => {
-        state.theme = next;
-        document.documentElement.setAttribute("data-theme", next);
-        $("btn-theme").textContent = next === "dark" ? "☀️ Light" : "🌙 Dark";
-        if (state.benchResult) {
-          drawParetoChart();
-          drawImportanceChart();
-          drawDiagnosticChart();
-        }
-      });
-    });
-
-    $("btn-fx").addEventListener("click", (e) => {
-      const next = !window.MetaForgeFX.isEnabled();
-      window.MetaForgeFX.setEnabled(next);
-      e.currentTarget.classList.toggle("active", next);
-    });
-
     window.addEventListener("resize", () => {
       if (state.benchResult) {
         drawParetoChart();
@@ -483,7 +463,6 @@
     });
   }
 
-  window.MetaForgeFX.init();
   bindEvents();
   loadSample("motor_health");
 })();
